@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reportes de asistencia</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px 35px;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #cbd5e1;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .tarjeta h2 {
+            margin-bottom: 20px;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .limpiar {
+            padding: 12px 20px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .descargar {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #15803d;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .descargar:hover {
+            background: #166534;
+        }
+
+        .descargar-pdf {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #dc2626;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .descargar-pdf:hover {
+            background: #b91c1c;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .estadistica {
+            padding: 22px;
+            background: #eff6ff;
+            border-radius: 10px;
+        }
+
+        .estadistica h3 {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .estadistica p {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .presente {
+            background: #dcfce7;
+        }
+
+        .presente p {
+            color: #15803d;
+        }
+
+        .ausente {
+            background: #fee2e2;
+        }
+
+        .ausente p {
+            color: #dc2626;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .estado-presente {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .estado-ausente {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .vacio {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .cerrar {
+            display: inline-block;
+            margin: 10px 0 25px;
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Reportes de asistencia</h1>
+        <p>Plataforma Académica | Seguimiento académico</p>
+    </header>
+
+    <main class="contenedor">
+
+        <a href="{% url 'vista_profesor' %}" class="volver">
+            ← Volver al panel del profesor
+        </a>
+
+        <section class="tarjeta">
+
+            <h2>Filtros de consulta</h2>
+
+            {% if error_fecha %}
+                <div class="error">
+                    {{ error_fecha }}
+                </div>
+            {% endif %}
+
+            <form method="GET" action="{% url 'reportes_asistencia' %}">
+
+                <div class="filtros">
+
+                    <div class="campo">
+                        <label>Fecha inicial</label>
+                        <input
+                            type="date"
+                            name="fecha_inicio"
+                            value="{{ fecha_inicio }}"
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label>Fecha final</label>
+                        <input
+                            type="date"
+                            name="fecha_fin"
+                            value="{{ fecha_fin }}"
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label>Estudiante</label>
+
+                        <select name="estudiante">
+
+                            <option value="">Todos los estudiantes</option>
+
+                            {% for estudiante in estudiantes %}
+
+                                <option
+                                    value="{{ estudiante.id }}"
+                                    {% if estudiante_seleccionado == estudiante.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ estudiante.nombres }} {{ estudiante.apellidos }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="acciones">
+
+                    <button type="submit">
+                        Generar reporte
+                    </button>
+
+                    <a href="{% url 'reportes_asistencia' %}" class="limpiar">
+                        Limpiar filtros
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <h2>Resumen del reporte</h2>
+
+            <div class="estadisticas">
+
+                <div class="estadistica">
+                    <h3>Total de registros</h3>
+                    <p>{{ total_registros }}</p>
+                </div>
+
+                <div class="estadistica presente">
+                    <h3>Asistencias</h3>
+                    <p>{{ total_presentes }}</p>
+                </div>
+
+                <div class="estadistica ausente">
+                    <h3>Ausencias</h3>
+                    <p>{{ total_ausentes }}</p>
+                </div>
+
+            </div>
+
+            <div class="acciones">
+
+                <a
+                    href="{% url 'exportar_asistencia_excel' %}?fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}&estudiante={{ estudiante_seleccionado|urlencode }}"
+                    class="descargar"
+                >
+                    Descargar Excel
+                </a>
+
+                <a
+                    href="{% url 'exportar_asistencia_pdf' %}?fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}&estudiante={{ estudiante_seleccionado|urlencode }}"
+                    class="descargar-pdf"
+                >
+                    Descargar PDF
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <h2>Detalle de asistencias</h2>
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Estudiante</th>
+                            <th>Código</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for asistencia in asistencias %}
+
+                            <tr>
+
+                                <td>
+                                    {{ asistencia.fecha|date:"d/m/Y" }}
+                                </td>
+
+                                <td>
+                                    {{ asistencia.estudiante.nombres }}
+                                    {{ asistencia.estudiante.apellidos }}
+                                </td>
+
+                                <td>
+                                    {{ asistencia.estudiante.codigo }}
+                                </td>
+
+                                <td>
+                                    {% if asistencia.estado == 'PRESENTE' %}
+                                        <span class="estado-presente">
+                                            Presente
+                                        </span>
+                                    {% else %}
+                                        <span class="estado-ausente">
+                                            Ausente
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="vacio">
+                                    No hay registros de asistencia para los filtros seleccionados.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <a href="{% url 'cerrar_sesion' %}" class="cerrar">
+            Cerrar sesión
+        </a>
+
+    </main>
+
+</body>
+</html>

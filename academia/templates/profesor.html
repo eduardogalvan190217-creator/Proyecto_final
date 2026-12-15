@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel del Profesor | Plataforma Académica</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .contenedor {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* MENÚ LATERAL */
+        .sidebar {
+            width: 250px;
+            background-color: #172554;
+            color: white;
+            padding: 25px 18px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar h3 {
+            font-size: 12px;
+            color: #93c5fd;
+            margin: 25px 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.activo {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .contenido {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .encabezado h1 {
+            font-size: 27px;
+        }
+
+        .encabezado p {
+            color: #64748b;
+            margin-top: 7px;
+        }
+
+        .usuario {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        /* TARJETAS ESTADÍSTICAS */
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            background-color: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+            border-left: 5px solid #2563eb;
+        }
+
+        .tarjeta h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .tarjeta p {
+            font-size: 27px;
+            font-weight: bold;
+            color: #1e40af;
+        }
+
+        .tarjeta.presente {
+            border-left-color: #16a34a;
+        }
+
+        .tarjeta.presente p {
+            color: #15803d;
+        }
+
+        .tarjeta.ausente {
+            border-left-color: #dc2626;
+        }
+
+        .tarjeta.ausente p {
+            color: #dc2626;
+        }
+
+        .tarjeta.estudiantes {
+            border-left-color: #7c3aed;
+        }
+
+        .tarjeta.estudiantes p {
+            color: #7c3aed;
+        }
+
+        /* SECCIONES */
+        .seccion {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+            margin-bottom: 25px;
+        }
+
+        .seccion h2 {
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        /* BARRA DE ASISTENCIA */
+        .porcentaje {
+            font-size: 35px;
+            font-weight: bold;
+            color: #15803d;
+            margin-bottom: 15px;
+        }
+
+        .barra-fondo {
+            width: 100%;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .barra-progreso {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 20px;
+            transition: width 0.5s;
+        }
+
+        .descripcion {
+            color: #64748b;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        /* GRÁFICA DE PRESENTES Y AUSENTES */
+        .grafica {
+            display: flex;
+            width: 100%;
+            height: 32px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #e2e8f0;
+            margin: 20px 0;
+        }
+
+        .grafica-presentes {
+            background: #16a34a;
+            height: 100%;
+        }
+
+        .grafica-ausentes {
+            background: #dc2626;
+            height: 100%;
+        }
+
+        .leyenda {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .leyenda span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .color-presente,
+        .color-ausente {
+            width: 13px;
+            height: 13px;
+            display: inline-block;
+            border-radius: 3px;
+        }
+
+        .color-presente {
+            background: #16a34a;
+        }
+
+        .color-ausente {
+            background: #dc2626;
+        }
+
+        /* TABLA DE AUSENCIAS */
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .numero-ausencias {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .sin-datos {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        /* OPCIONES DEL PROFESOR */
+        .opciones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .opcion {
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .opcion:hover {
+            border-color: #2563eb;
+            transform: translateY(-3px);
+        }
+
+        .opcion h3 {
+            margin-bottom: 12px;
+            color: #1e40af;
+        }
+
+        .opcion p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .boton {
+            display: inline-block;
+            background-color: #2563eb;
+            color: white;
+            padding: 11px 16px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .boton:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* CERRAR SESIÓN */
+        .cerrar {
+            margin-top: 30px;
+            border-top: 1px solid #334155;
+            padding-top: 20px;
+        }
+
+        /* DISEÑO RESPONSIVE */
+        @media (max-width: 700px) {
+            .contenedor {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .logo {
+                margin-bottom: 20px;
+            }
+
+            .contenido {
+                padding: 20px;
+            }
+
+            .encabezado {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <!-- MENÚ LATERAL -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                🎓 Plataforma Académica
+            </div>
+
+            <h3>Menú principal</h3>
+
+            <a href="{% url 'vista_profesor' %}" class="activo">
+                🏠 Inicio
+            </a>
+
+            <a href="{% url 'registrar_asistencia' %}">
+                📋 Registrar asistencia
+            </a>
+
+            <a href="{% url 'listar_estudiantes' %}">
+                👨‍🎓 Ver estudiantes
+            </a>
+
+            <a href="{% url 'reportes_asistencia' %}">
+                📊 Reportes de asistencia
+            </a>
+
+            <h3>Cuenta</h3>
+
+            <a href="{% url 'cerrar_sesion' %}">
+                🚪 Cerrar sesión
+            </a>
+
+        </aside>
+
+        <!-- CONTENIDO -->
+        <main class="contenido">
+
+            <header class="encabezado">
+
+                <div>
+                    <h1>Panel del Profesor</h1>
+                    <p>Bienvenido a tu espacio de trabajo académico.</p>
+                </div>
+
+                <div class="usuario">
+                    👨‍🏫 {{ profesor.nombres }} {{ profesor.apellidos }}
+                </div>
+
+            </header>
+
+            <!-- ESTADÍSTICAS GENERALES -->
+            <section class="tarjetas">
+
+                <div class="tarjeta estudiantes">
+                    <h3>👨‍🎓 Total de estudiantes</h3>
+                    <p>{{ total_estudiantes }}</p>
+                </div>
+
+                <div class="tarjeta">
+                    <h3>📋 Total de registros</h3>
+                    <p>{{ total_registros }}</p>
+                </div>
+
+                <div class="tarjeta presente">
+                    <h3>✅ Total de presentes</h3>
+                    <p>{{ total_presentes }}</p>
+                </div>
+
+                <div class="tarjeta ausente">
+                    <h3>❌ Total de ausentes</h3>
+                    <p>{{ total_ausentes }}</p>
+                </div>
+
+            </section>
+
+            <!-- PORCENTAJE GENERAL -->
+            <section class="seccion">
+
+                <h2>📈 Porcentaje general de asistencia</h2>
+
+                <div class="porcentaje">
+                    {{ porcentaje_asistencia }}%
+                </div>
+
+                <div class="barra-fondo">
+
+                    <div
+                        class="barra-progreso"
+                        style="width: {{ porcentaje_asistencia }}%;"
+                    ></div>
+
+                </div>
+
+                <p class="descripcion">
+                    Este porcentaje representa la cantidad de asistencias
+                    presentes respecto al total de registros realizados
+                    por el profesor.
+                </p>
+
+            </section>
+
+            <!-- COMPARACIÓN DE ASISTENCIAS -->
+            <section class="seccion">
+
+                <h2>📊 Comparación de presentes y ausentes</h2>
+
+                <div class="grafica">
+
+                    {% if total_registros > 0 %}
+
+                        <div
+                            class="grafica-presentes"
+                            style="width: {% widthratio total_presentes total_registros 100 %}%;"
+                            title="Presentes: {{ total_presentes }}"
+                        ></div>
+
+                        <div
+                            class="grafica-ausentes"
+                            style="width: {% widthratio total_ausentes total_registros 100 %}%;"
+                            title="Ausentes: {{ total_ausentes }}"
+                        ></div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="leyenda">
+
+                    <span>
+                        <i class="color-presente"></i>
+                        Presentes: {{ total_presentes }}
+                    </span>
+
+                    <span>
+                        <i class="color-ausente"></i>
+                        Ausentes: {{ total_ausentes }}
+                    </span>
+
+                </div>
+
+                {% if total_registros == 0 %}
+                    <p class="descripcion">
+                        Todavía no existen registros para mostrar la gráfica.
+                    </p>
+                {% endif %}
+
+            </section>
+
+            <!-- ESTUDIANTES CON MÁS AUSENCIAS -->
+            <section class="seccion">
+
+                <h2>⚠️ Estudiantes con más ausencias</h2>
+
+                <div class="tabla-contenedor">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Posición</th>
+                                <th>Código</th>
+                                <th>Estudiante</th>
+                                <th>Total de ausencias</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for estudiante in estudiantes_mas_ausencias %}
+
+                                <tr>
+
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>
+                                        {{ estudiante.estudiante__codigo }}
+                                    </td>
+
+                                    <td>
+                                        {{ estudiante.estudiante__nombres }}
+                                        {{ estudiante.estudiante__apellidos }}
+                                    </td>
+
+                                    <td class="numero-ausencias">
+                                        {{ estudiante.total_ausencias }}
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="4" class="sin-datos">
+                                        No hay estudiantes con ausencias registradas.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- OPCIONES DEL PROFESOR -->
+            <section class="seccion">
+
+                <h2>Herramientas académicas</h2>
+
+                <div class="opciones">
+
+                    <div class="opcion">
+
+                        <h3>📋 Registro de asistencia</h3>
+
+                        <p>
+                            Registra la asistencia de tus estudiantes,
+                            seleccionando la fecha y el estado correspondiente.
+                        </p>
+
+                        <a href="{% url 'registrar_asistencia' %}" class="boton">
+                            Registrar asistencia
+                        </a>
+
+                    </div>
+
+                    <div class="opcion">
+
+                        <h3>👨‍🎓 Estudiantes</h3>
+
+                        <p>
+                            Consulta los estudiantes registrados y revisa
+                            su historial individual de asistencia.
+                        </p>
+
+                        <a href="{% url 'listar_estudiantes' %}" class="boton">
+                            Ver estudiantes
+                        </a>
+
+                    </div>
+
+                    <div class="opcion">
+
+                        <h3>📊 Reportes de asistencia</h3>
+
+                        <p>
+                            Consulta los reportes, aplica filtros por fechas
+                            y estudiantes, y descarga archivos Excel o PDF.
+                        </p>
+
+                        <a href="{% url 'reportes_asistencia' %}" class="boton">
+                            Ver reportes
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

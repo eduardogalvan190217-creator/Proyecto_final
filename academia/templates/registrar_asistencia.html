@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Asistencia | Plataforma Académica</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e40af);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        header h2 {
+            font-size: 17px;
+            font-weight: normal;
+            color: #dbeafe;
+        }
+
+        .contenedor {
+            width: 92%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .descripcion {
+            color: #64748b;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .tarjeta h3 {
+            color: #1e3a8a;
+            margin-bottom: 25px;
+            font-size: 21px;
+            border-bottom: 2px solid #dbeafe;
+            padding-bottom: 12px;
+        }
+
+        .mensaje {
+            padding: 13px;
+            margin-bottom: 12px;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .estado-presente {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .estado-ausente {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .sin-registros {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        .navegacion {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .navegacion a {
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .volver {
+            background: #2563eb;
+            color: white;
+        }
+
+        .volver:hover {
+            background: #1d4ed8;
+        }
+
+        .salir {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .salir:hover {
+            background: #fecaca;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 24px;
+            }
+
+            .tarjeta {
+                padding: 20px 15px;
+            }
+
+            th, td {
+                padding: 11px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Registro de Asistencia</h1>
+        <h2>Plataforma Académica</h2>
+    </header>
+
+    <main class="contenedor">
+
+        <p class="descripcion">
+            Selecciona el estudiante y registra su asistencia.
+        </p>
+
+        {% if messages %}
+            {% for mensaje in messages %}
+                <div class="mensaje">
+                    {{ mensaje }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="tarjeta">
+
+            <h3>Registrar nueva asistencia</h3>
+
+            <form method="POST" action="{% url 'registrar_asistencia' %}">
+
+                {% csrf_token %}
+
+                <div class="campo">
+                    <label for="estudiante">Estudiante:</label>
+
+                    <select name="estudiante" id="estudiante" required>
+                        <option value="">Seleccione un estudiante</option>
+
+                        {% for estudiante in estudiantes %}
+                            <option value="{{ estudiante.id }}">
+                                {{ estudiante.nombres }} {{ estudiante.apellidos }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="fecha">Fecha:</label>
+
+                    <input
+                        type="date"
+                        name="fecha"
+                        id="fecha"
+                        value="{{ fecha_actual|date:'Y-m-d' }}"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="estado">Estado de asistencia:</label>
+
+                    <select name="estado" id="estado" required>
+                        <option value="">Seleccione un estado</option>
+                        <option value="PRESENTE">Presente</option>
+                        <option value="AUSENTE">Ausente</option>
+                    </select>
+                </div>
+
+                <button type="submit">Guardar asistencia</button>
+
+            </form>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <h3>Asistencias registradas</h3>
+
+            {% if asistencias %}
+
+                <div class="tabla-contenedor">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for asistencia in asistencias %}
+
+                                <tr>
+                                    <td>
+                                        {{ asistencia.estudiante.nombres }}
+                                        {{ asistencia.estudiante.apellidos }}
+                                    </td>
+
+                                    <td>
+                                        {{ asistencia.fecha|date:'d/m/Y' }}
+                                    </td>
+
+                                    <td>
+                                        {% if asistencia.estado == 'PRESENTE' %}
+                                            <span class="estado estado-presente">
+                                                Presente
+                                            </span>
+                                        {% else %}
+                                            <span class="estado estado-ausente">
+                                                Ausente
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="sin-registros">
+                    Todavía no hay asistencias registradas.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <nav class="navegacion">
+
+            <a href="{% url 'vista_profesor' %}" class="volver">
+                Volver al panel del profesor
+            </a>
+
+            <a href="{% url 'cerrar_sesion' %}" class="salir">
+                Cerrar sesión
+            </a>
+
+        </nav>
+
+    </main>
+
+    <footer>
+        Plataforma Académica © 2026
+    </footer>
+
+</body>
+</html>

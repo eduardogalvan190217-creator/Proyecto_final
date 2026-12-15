@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de asistencia</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header p {
+            margin-top: 7px;
+            color: #cbd5e1;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .tarjeta h2 {
+            margin-bottom: 18px;
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .dato {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .dato strong {
+            display: block;
+            color: #64748b;
+            margin-bottom: 7px;
+            font-size: 13px;
+        }
+
+        .dato span {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .estadistica {
+            padding: 20px;
+            border-radius: 10px;
+            background: #eff6ff;
+        }
+
+        .estadistica h3 {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .estadistica p {
+            font-size: 27px;
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .presente {
+            background: #dcfce7;
+        }
+
+        .presente p {
+            color: #15803d;
+        }
+
+        .ausente {
+            background: #fee2e2;
+        }
+
+        .ausente p {
+            color: #dc2626;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .estado-presente {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .estado-ausente {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .vacio {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        .cerrar {
+            display: inline-block;
+            margin: 10px 0 25px;
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Historial de asistencia</h1>
+        <p>Plataforma Académica | Consultas del estudiante</p>
+    </header>
+
+    <main class="contenedor">
+
+        <a href="{% url 'listar_estudiantes' %}" class="volver">
+            ← Volver al listado de estudiantes
+        </a>
+
+        <section class="tarjeta">
+
+            <h2>Información del estudiante</h2>
+
+            <div class="datos">
+
+                <div class="dato">
+                    <strong>Nombres</strong>
+                    <span>{{ estudiante.nombres }}</span>
+                </div>
+
+                <div class="dato">
+                    <strong>Apellidos</strong>
+                    <span>{{ estudiante.apellidos }}</span>
+                </div>
+
+                <div class="dato">
+                    <strong>Código</strong>
+                    <span>{{ estudiante.codigo }}</span>
+                </div>
+
+                <div class="dato">
+                    <strong>Correo electrónico</strong>
+                    <span>{{ estudiante.correo }}</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <h2>Resumen de asistencia</h2>
+
+            <div class="estadisticas">
+
+                <div class="estadistica">
+                    <h3>Total de registros</h3>
+                    <p>{{ total_asistencias }}</p>
+                </div>
+
+                <div class="estadistica presente">
+                    <h3>Días presentes</h3>
+                    <p>{{ total_presentes }}</p>
+                </div>
+
+                <div class="estadistica ausente">
+                    <h3>Días ausentes</h3>
+                    <p>{{ total_ausentes }}</p>
+                </div>
+
+                <div class="estadistica">
+                    <h3>Porcentaje de asistencia</h3>
+                    <p>{{ porcentaje_asistencia }}%</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="tarjeta">
+
+            <h2>Registros de asistencia</h2>
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Profesor responsable</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for asistencia in asistencias %}
+
+                            <tr>
+                                <td>{{ asistencia.fecha|date:"d/m/Y" }}</td>
+
+                                <td>
+                                    {% if asistencia.estado == 'PRESENTE' %}
+                                        <span class="estado-presente">Presente</span>
+                                    {% else %}
+                                        <span class="estado-ausente">Ausente</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ asistencia.profesor.nombres }}
+                                    {{ asistencia.profesor.apellidos }}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="3" class="vacio">
+                                    Este estudiante todavía no tiene registros de asistencia.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <a href="{% url 'cerrar_sesion' %}" class="cerrar">
+            Cerrar sesión
+        </a>
+
+    </main>
+
+</body>
+</html>
